@@ -74,6 +74,7 @@ final class CollectionViewDiffingTests: XCTestCase {
 
         self.collectionViewDataSource.collectionViewModel = updatedModel
 
+        XCTAssertEqual(self.mockCollectionView.callsToDeleteItems.count, 1)
         XCTAssertEqual(self.mockCollectionView.callsToInsertItems.count, 1)
         XCTAssertEqual(self.mockCollectionView.callsToReloadData, 2)
     }

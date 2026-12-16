@@ -26,6 +26,7 @@ class TestCollectionView: UICollectionView {
     var callsToReloadData = 0
 
     var callsToInsertItems = [[IndexPath]]()
+    var callsToDeleteItems = [[IndexPath]]()
     var callsToDeleteSections = [IndexSet]()
 
     override var window: UIWindow? {
@@ -55,6 +56,10 @@ class TestCollectionView: UICollectionView {
 
     override func insertItems(at indexPaths: [IndexPath]) {
         self.callsToInsertItems.append(indexPaths)
+    }
+
+    override func deleteItems(at indexPaths: [IndexPath]) {
+        self.callsToDeleteItems.append(indexPaths)
     }
 
     override func deleteSections(_ sections: IndexSet) {
