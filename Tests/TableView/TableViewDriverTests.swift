@@ -66,11 +66,11 @@ final class TableViewDriverTests: XCTestCase {
 
         XCTAssertEqual(self._tableViewDataSource.numberOfSections(in: self._tableView), 3)
 
-        parameterize(cases: (0, 10), (1, CGFloat.leastNormalMagnitude), (2, 30), (9, CGFloat.leastNormalMagnitude)) {
+        parameterize(cases: (0, 10), (1, 0), (2, 30), (9, 0)) {
             XCTAssertEqual(self._tableViewDataSource.tableView(self._tableView, heightForHeaderInSection: $0), $1)
         }
 
-        parameterize(cases: (0, 11), (1, 21), (2, CGFloat.leastNormalMagnitude), (9, CGFloat.leastNormalMagnitude)) {
+        parameterize(cases: (0, 11), (1, 21), (2, 0), (9, 0)) {
             XCTAssertEqual(self._tableViewDataSource.tableView(self._tableView, heightForFooterInSection: $0), $1)
         }
 

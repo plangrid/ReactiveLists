@@ -3,38 +3,33 @@ name: CI
 on: [push]
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_12.5.1.app/Contents/Developer
   WORKSPACE: ReactiveLists.xcworkspace
   LIBRARY_SCHEME: ReactiveLists
   EXAMPLE_APP_SCHEME: Example
-  IOS_SDK: iphonesimulator14.5
+  # Pods are checked in with iOS 8/9 targets, which current Xcode can't build.
+  DEPLOYMENT_TARGET: "15.0"
 
 jobs:
   iOS:
-    name: iOS Test
-    runs-on: macOS-latest
-    strategy:
-      matrix:
-        destination: ["OS=15.0,name=iPhone 13"]
+    # Must match the required status check in master branch protection.
+    # Rename both together (needs repo admin).
+    name: iOS Test (OS=13.5,name=iPhone 11)
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v1
-      - name: Select Xcode version
-        run: sudo xcode-select -s '/Applications/Xcode_14.2.app/Contents/Developer'
-      - name: Bundle Install
-        run: bundle install
-      - uses: actions/cache@v1
-        with:
-          path: Pods
-          key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-
-      - name: Install Pods
-        run: bundle exec pod install
+      - uses: actions/checkout@v4
+      - name: Pick simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [^(]+' | sed 's/ *$//')
+          echo "DESTINATION=platform=iOS Simulator,name=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild -version
+          echo "Using $DEVICE"
       - name: Run Tests
         run: |
           set -o pipefail
-          xcodebuild clean
-          xcodebuild test -workspace "$WORKSPACE" -scheme "$LIBRARY_SCHEME" -destination "${{ matrix.destination }}" -configuration Debug -enableCodeCoverage YES ONLY_ACTIVE_ARCH=NO | bundle exec xcpretty -c
-          xcodebuild test -workspace "$WORKSPACE" -scheme "$EXAMPLE_APP_SCHEME" -destination "${{ matrix.destination }}" -configuration Debug -enableCodeCoverage YES ONLY_ACTIVE_ARCH=NO | bundle exec xcpretty -c
+          for SCHEME in "$LIBRARY_SCHEME" "$EXAMPLE_APP_SCHEME"; do
+            xcodebuild test -workspace "$WORKSPACE" -scheme "$SCHEME" -destination "$DESTINATION" \
+              -configuration Debug -enableCodeCoverage YES ONLY_ACTIVE_ARCH=NO \
+              IPHONEOS_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET" | xcbeautify
+          done
       - name: Run Code Coverage
         run: bash <(curl -s https://codecov.io/bash)
