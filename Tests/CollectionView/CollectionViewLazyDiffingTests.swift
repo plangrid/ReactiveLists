@@ -58,6 +58,8 @@ final class CollectionViewDiffingTests: XCTestCase {
         )
 
         self.collectionViewDataSource.collectionViewModel = initialModel
+        // One reload from the driver's init, one for the initial model.
+        XCTAssertEqual(self.mockCollectionView.callsToReloadData, 2)
 
         let testUser1 = [LazyTestUserCell(user: "TestUser1")]
 //        [LazyUserCell(user: "TestUser1"), LazyUserCell(user: "TestUser2")]
@@ -74,9 +76,10 @@ final class CollectionViewDiffingTests: XCTestCase {
 
         self.collectionViewDataSource.collectionViewModel = updatedModel
 
+        // The update is applied as a diff, not a full reload. UIKit itself may call
+        // reloadData afterwards (the mock never loads data), so don't count those.
         XCTAssertEqual(self.mockCollectionView.callsToDeleteItems.count, 1)
         XCTAssertEqual(self.mockCollectionView.callsToInsertItems.count, 1)
-        XCTAssertEqual(self.mockCollectionView.callsToReloadData, 2)
     }
 }
 

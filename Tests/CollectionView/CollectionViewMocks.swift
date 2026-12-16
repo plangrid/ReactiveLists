@@ -29,8 +29,12 @@ class TestCollectionView: UICollectionView {
     var callsToDeleteItems = [[IndexPath]]()
     var callsToDeleteSections = [IndexSet]()
 
+    // Retain one window: UIKit reads `window` during init, and a fresh, unretained
+    // UIWindow per access is deallocated while still in use.
+    private let testWindow = UIWindow()
+
     override var window: UIWindow? {
-        return UIWindow()
+        return self.testWindow
     }
 
     override func dequeueReusableCell(withReuseIdentifier identifier: String, for indexPath: IndexPath) -> UICollectionViewCell {
