@@ -11,7 +11,9 @@ env:
 
 jobs:
   iOS:
-    name: iOS Test
+    # Must match the required status check in master branch protection.
+    # Rename both together (needs repo admin).
+    name: iOS Test (OS=13.5,name=iPhone 11)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
